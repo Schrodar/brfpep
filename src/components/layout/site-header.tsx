@@ -173,9 +173,12 @@ export function SiteHeader({
         </div>
       </div>
 
+      {/* data-hero-pil: demon gömmer pilen där demorutan eller visningens knapp annars
+          täcker den (globals.css). */}
       <a
         href="#start-content"
         aria-label="Fortsätt till sidans innehåll"
+        data-hero-pil=""
         className={cn(
           "absolute bottom-5 left-1/2 z-20 -translate-x-1/2",
           "inline-flex h-11 w-11 items-center justify-center rounded-full",

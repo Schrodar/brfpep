@@ -262,9 +262,12 @@ och hur de nås (`src/lib/demo-handelser.ts`).
 innehåll i demoföreningen, ingen kod.
 
 **Demorutan** (`demo-banderoll.tsx`) syns för den som har en personlig länk, först när
-välkomstrutan är besvarad. På mobilen är den en låg list längst ned med Guidad visning och
-Boka en visning, så att startsidans rubrik syns; visningens egen knapp göms då. På större
-skärmar är den ett kort nere till höger. Boka en visning öppnar kontaktformuläret.
+välkomstrutan är besvarad. På mobilen är den en låg list längst ned, så att startsidans rubrik
+syns, och på större skärmar ett kort nere till höger. Båda har Guidad visning och Boka en
+visning; visningens egen knapp göms medan rutan finns, och på större skärmar visas
+visningens notiser ovanför kortet. På mobil och surfplatta lämnar startsidans hero plats åt
+rutan, så att den inte täcker rubriken eller knapparna (`globals.css`). Boka en visning
+öppnar kontaktformuläret.
 
 **Visningsläge för adminpanelen:** demokortet har länken "Prova styrelsens adminpanel"
 (`/admin/demo`). Den sätter cookien `demo_admin` (ett dygn) och öppnar adminpanelen utan
@@ -283,8 +286,9 @@ visar `/ekonomi-och-dokument`: nyckeltalen, årsredovisningarna och stadgarna p�
 och att JnM uppdaterar nyckeltalen efter varje årsredovisning. Sidan finns för visningen och
 ligger inte i menyn; `/ekonomi`, `/arsredovisningar` och `/stadgar` är som förut. Adminsidorna visas i
 adminpanelens visningsläge, som bara finns i demoläget, så utan `DEMO_MODE` hoppar
-visningen över dem. Demorutans knapp startar den (eller fortsätter där besökaren var), och
-knappen nere till vänster öppnar kapitelmenyn. Kapitel och texter redigeras i
+visningen över dem. Demorutans knapp startar den (eller fortsätter där besökaren var). Utan
+demorutan – stängd, eller utan personlig länk – ligger visningens egen knapp nere till höger,
+borta från startsidans knappar, och öppnar kapitelmenyn. Kapitel och texter redigeras i
 `kapitel.ts`; markerade element pekas ut med `data-tour="…"` på sidorna. Framsteget sparas
 i webbläsaren (localStorage), separat per personlig demo.
 

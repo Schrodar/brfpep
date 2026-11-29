@@ -55,7 +55,7 @@ export function Valkomst({
         </button>
       </div>
       <p className="px-6 pb-5 text-xs leading-relaxed text-muted sm:px-8">
-        Du kan pausa, välja kapitel och fortsätta när du vill – knappen nere till vänster tar dig tillbaka.
+        Du kan pausa, välja kapitel och fortsätta när du vill – knappen längst ned tar dig tillbaka.
         <span className="hidden sm:inline"> Med tangentbordet bläddrar du med ← → och pausar med Esc.</span>
       </p>
     </Dialogruta>

@@ -17,7 +17,7 @@ export type Lage =
   | "ny"
   /** Visningen pågår. */
   | "aktiv"
-  /** Pausad mitt i – knappen nere till vänster fortsätter. */
+  /** Pausad mitt i – knappen längst ned (i demorutan eller nere till höger) fortsätter. */
   | "pausad"
   /** Valde "Utforska själv". */
   | "utforskar"

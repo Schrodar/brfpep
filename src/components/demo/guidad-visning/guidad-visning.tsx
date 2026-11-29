@@ -23,7 +23,7 @@ import { kapitelFor, medNamn, type VisningsSteg } from "./kapitel";
 import { MENYKNAPP, MENYPANEL, menynArFramme, oppnaMenyn, stangMenyn } from "./meny";
 import { Pekare } from "./pekare";
 import { rektFor, Spotlight, type Rekt } from "./spotlight";
-import { BOKA_HANDELSE, STARTA_HANDELSE } from "./starta-knapp";
+import { BOKA_HANDELSE, NOTIS_HANDELSE, STARTA_HANDELSE } from "./starta-knapp";
 import { StegRuta } from "./steg-ruta";
 import { Dialogruta, Progressring, useReduceradRorelse } from "./ui";
 
@@ -94,6 +94,11 @@ export function GuidadVisning({
     if (!notis) return;
     const t = window.setTimeout(() => setNotis(null), 4500);
     return () => window.clearTimeout(t);
+  }, [notis]);
+
+  // Demorutan visar notisen medan den finns – då är visningens knapp nedan gömd.
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent(NOTIS_HANDELSE, { detail: notis }));
   }, [notis]);
 
   const spara = useCallback(
@@ -534,8 +539,8 @@ export function GuidadVisning({
 }
 
 /**
- * Diskret knapp nere till vänster – demorutan ligger till höger. På mobilen göms knappen
- * medan demorutans list syns, eftersom listen har samma knapp (globals.css).
+ * Diskret knapp nere till höger, långt från startsidans knappar, som ligger till vänster.
+ * Medan demorutan finns göms knappen, eftersom rutan har samma knapp (globals.css).
  */
 function Visningsknapp({
   framsteg,
@@ -556,7 +561,7 @@ function Visningsknapp({
       : "Guidad visning";
 
   return (
-    <div data-visningsknapp="" className="fixed bottom-4 left-4 z-50 flex flex-col items-start gap-2 font-body sm:bottom-6 sm:left-6">
+    <div data-visningsknapp="" className="fixed bottom-4 right-4 z-50 flex flex-col items-end gap-2 font-body sm:bottom-6 sm:right-6">
       {notis ? (
         <p role="status" className="visning-in max-w-[16rem] rounded-2xl border border-line bg-surface/95 px-4 py-2.5 text-xs leading-snug text-ink shadow-lg backdrop-blur">
           {notis}

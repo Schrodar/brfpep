@@ -541,18 +541,47 @@ html[data-guidad-visning] [data-demo-banderoll] {
 html[data-demo-personlig] [data-demo-standard] {
   visibility: hidden;
 }
-/* Mobil: demorutans list längst ned har knappen för den guidade visningen, så visningens
-   egen knapp nere till vänster göms medan listen finns (se demo-banderoll.tsx). */
-@media (max-width: 639.98px) {
-  html:has([data-demo-banderoll]) [data-visningsknapp] {
-    display: none;
+/* Demorutan (demo-banderoll.tsx) har knappen för den guidade visningen, så visningens
+   egen knapp nere till höger göms medan rutan finns. */
+html:has([data-demo-banderoll]) [data-visningsknapp] {
+  display: none;
+}
+/* Det som ligger fast längst ned ska inte täcka startsidans hero: heron lämnar plats åt
+   det, och pilen nedåt (data-hero-pil) göms där den annars hamnar under. Heron glider upp
+   när rutan dyker upp, i stället för att hoppa. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-demo-personlig] [data-hero-innehall],
+  html:has([data-visningsknapp]) [data-hero-innehall] {
+    transition: padding-bottom 500ms cubic-bezier(0.22, 0.61, 0.36, 1);
   }
-  /* Listen ska inte täcka heroens knappar eller sidfotens sista rad. */
+}
+/* Mobil: visningens knapp eller demorutans list längst ned. Listen står sist och vinner
+   när båda finns – knappen är då gömd. */
+@media (max-width: 639.98px) {
+  html:has([data-visningsknapp]) [data-hero-innehall] {
+    padding-bottom: 5.75rem;
+  }
+  html:has([data-visningsknapp]) body {
+    padding-bottom: 5rem;
+  }
   html:has([data-demo-banderoll]) [data-hero-innehall] {
-    padding-bottom: 8.5rem;
+    padding-bottom: 9.5rem;
   }
   html:has([data-demo-banderoll]) body {
     padding-bottom: 6.5rem;
+  }
+  html:has([data-visningsknapp], [data-demo-banderoll]) [data-hero-pil] {
+    display: none;
+  }
+}
+/* Surfplatta: kortet nere till höger är så brett att det annars täcker rubrikens och
+   ingressens slut, och pilen nedåt. På större skärmar ryms det bredvid texten. */
+@media (min-width: 640px) and (max-width: 1023.98px) {
+  html:has([data-demo-banderoll]) [data-hero-innehall] {
+    padding-bottom: 21rem;
+  }
+  html:has([data-demo-banderoll]) [data-hero-pil] {
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {

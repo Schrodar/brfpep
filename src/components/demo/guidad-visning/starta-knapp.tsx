@@ -9,12 +9,18 @@ import { knapp } from "./ui";
 export const STARTA_HANDELSE = "guidad-visning:starta";
 /** Händelsen som öppnar Boka en visning (kontaktformuläret) utifrån, t.ex. från demorutan. */
 export const BOKA_HANDELSE = "guidad-visning:boka";
+/**
+ * Visningens notis ("Visningen är pausad …"), som `detail` – null när den försvinner.
+ * Demorutan visar den, eftersom visningens egen knapp, där notisen annars står, är gömd
+ * medan rutan finns.
+ */
+export const NOTIS_HANDELSE = "guidad-visning:notis";
 
 /**
  * Knappen som startar den guidade visningen – eller fortsätter där besökaren
  * var. Används i demokortet, som bara har knappen i demoläget – där är alla
  * kapitel med (se kapitelFor). Etiketten följer det sparade framsteget; `kort` ger
- * kortare etiketter för mobilens list.
+ * kortare etiketter, så att knappen ryms bredvid Boka en visning i demorutan.
  */
 export function StartaVisningKnapp({
   forening,
