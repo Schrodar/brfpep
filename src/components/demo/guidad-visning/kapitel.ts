@@ -90,7 +90,7 @@ export const kapitel: VisningsKapitel[] = [
         id: "nyheter",
         sida: "/",
         mal: ['[data-tour="senaste-nytt"]'],
-        rubrik: "Nyheter i stället för lappar",
+        rubrik: "Nyheter ersätter lappar",
         text: "Styrelsen publicerar nyheter med bild direkt från adminpanelen, på några minuter. De syns på startsidan och finns kvar för den som missade lappen i trapphuset.",
         nytta: "Ersätter lappar, utskick och långa mejlkedjor",
       },
