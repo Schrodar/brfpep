@@ -140,7 +140,7 @@ förrenderas med föreningens data, så bygget läser databasen, och `NEXT_PUBLI
 bakas in i klientkoden – ändras de krävs ett nytt bygge, inte bara omstart.
 `DIRECT_URL` behövs bara när migreringar körs (lokalt), inte i Coolify.
 
-Heron för Brf Pep visar en stillbild (`public/images/hero-fasad.webp`) utan rörelse.
+Heron för Brf Pep visar en stillbild (`public/images/hero-hoghus.webp`) utan rörelse.
 Filmen ligger kvar i repot (`public/videos/hero.mp4`, 2,5 MB) men är
 bortkommenterad i `siteConfig.ts`; slås den på igen ska bilden vara filmens
 första ruta (`public/images/hero-poster.webp`).
