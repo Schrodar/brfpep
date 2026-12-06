@@ -1,9 +1,19 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Apartment } from "@/lib/types";
+import { ListingCover } from "@/components/apartment/listing-cover";
 
-/** Annonskort i samma uttryck som nyhetskorten: bild överst, serifrubrik. */
-export function ListingCard({ listing }: { listing: Apartment }) {
+/**
+ * Annonskort i samma uttryck som nyhetskorten: bild överst, serifrubrik.
+ * efterHeron (startsidan): bilden väntar tills herons bilder laddat klart.
+ */
+export function ListingCard({
+  listing,
+  efterHeron = false,
+}: {
+  listing: Apartment;
+  efterHeron?: boolean;
+}) {
   const cover = listing.photos[0];
   const facts = [
     listing.rooms,
@@ -19,7 +29,9 @@ export function ListingCard({ listing }: { listing: Apartment }) {
       className="card-lift group flex h-full flex-col overflow-hidden rounded-card border border-border bg-surface shadow-[var(--card-shadow)]"
     >
       <div className="relative aspect-[4/3] overflow-hidden bg-sand/60">
-        {cover ? (
+        {cover && efterHeron ? (
+          <ListingCover src={cover.url} alt={`Lägenhet ${listing.number}`} />
+        ) : cover ? (
           <Image
             src={cover.url}
             alt={`Lägenhet ${listing.number}`}

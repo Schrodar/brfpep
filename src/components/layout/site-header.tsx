@@ -11,6 +11,7 @@ import { AdminButton, AuthButton } from "@/components/layout/auth-button";
 import { AssociationLogo } from "@/components/association";
 import { useDemoFakta, useDemoForening } from "@/components/demo/use-demo-forening";
 import { siteConfig } from "@/config/siteConfig";
+import { signaleraHeronKlar } from "@/lib/hero-laddning";
 import type { AssociationProfile } from "@/lib/types";
 import { useCurrentMember } from "@/lib/use-current-member";
 import { cn, shortNameOf } from "@/lib/utils";
@@ -259,6 +260,13 @@ function HeroCarousel({ images }: { images: string[] }) {
   const monterade = rullar
     ? Math.min(antal, laddade.size + 1, Math.max(aktiv + 2, laddade.size))
     : 1;
+
+  // Säg till resten av sidan när heron inte ska ladda fler bilder: alla har
+  // laddat, eller (reducerad rörelse) startbilden står still och laddat.
+  useEffect(() => {
+    const reducerad = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (laddade.size === antal || (reducerad && laddade.has(0))) signaleraHeronKlar();
+  }, [laddade, antal]);
 
   // Byt när visningstiden gått och nästa bild har laddat.
   useEffect(() => {

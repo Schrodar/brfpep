@@ -81,25 +81,6 @@ export default async function HomePage() {
         </div>
       </Container>
 
-      {/* Till salu */}
-      {forSale.length > 0 ? (
-        <Section>
-          <Container>
-            <SectionHeading
-              eyebrow="Bostäder"
-              title="Till salu"
-              href="/till-salu"
-              linkLabel="Alla lägenheter"
-            />
-            <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {forSale.map((listing) => (
-                <ListingCard key={listing.id} listing={listing} />
-              ))}
-            </div>
-          </Container>
-        </Section>
-      ) : null}
-
       {/* Senaste nyheter */}
       <Section>
         <Container data-tour="senaste-nytt">
@@ -121,6 +102,25 @@ export default async function HomePage() {
           )}
         </Container>
       </Section>
+
+      {/* Till salu */}
+      {forSale.length > 0 ? (
+        <Section>
+          <Container>
+            <SectionHeading
+              eyebrow="Bostäder"
+              title="Till salu"
+              href="/till-salu"
+              linkLabel="Alla lägenheter"
+            />
+            <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {forSale.map((listing) => (
+                <ListingCard key={listing.id} listing={listing} efterHeron />
+              ))}
+            </div>
+          </Container>
+        </Section>
+      ) : null}
     </>
   );
 }
