@@ -140,7 +140,9 @@ förrenderas med föreningens data, så bygget läser databasen, och `NEXT_PUBLI
 bakas in i klientkoden – ändras de krävs ett nytt bygge, inte bara omstart.
 `DIRECT_URL` behövs bara när migreringar körs (lokalt), inte i Coolify.
 
-Heron för Brf Pep visar en stillbild (`public/images/hero-hoghus.webp`) utan rörelse.
+Heron för Brf Pep är en bildkarusell (`hero.carousel` i `siteConfig.ts`, bilderna
+`public/images/hero-*.webp`). Startbilden `hero-hoghus.webp` laddas med sidan, de andra
+en i taget efteråt; byten med övertoning, ingen zoom.
 Filmen ligger kvar i repot (`public/videos/hero.mp4`, 2,5 MB) men är
 bortkommenterad i `siteConfig.ts`; slås den på igen ska bilden vara filmens
 första ruta (`public/images/hero-poster.webp`).

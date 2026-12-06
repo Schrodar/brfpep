@@ -3,6 +3,7 @@
 "use client";
 
 import Image from "next/image";
+import { useCallback, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { TransitionLink } from "@/components/page-transition/TransitionLink";
 import { NavDrawer } from "@/components/layout/nav-drawer";
@@ -95,6 +96,8 @@ export function SiteHeader({
           playsInline
           preload="auto"
         />
+      ) : hero.carousel && hero.carousel.length > 1 ? (
+        <HeroCarousel images={hero.carousel} />
       ) : hero.image ? (
         <HeroImage src={hero.image} />
       ) : null}
@@ -210,6 +213,91 @@ function HeroImage({ src }: { src: string }) {
   return (
     <div aria-hidden="true" className="absolute inset-0">
       <Image src={src} alt="" fill priority sizes="100vw" className="object-cover" />
+    </div>
+  );
+}
+
+/** Hur länge varje bild i karusellen visas, och hur lång övertoningen är. */
+const KARUSELL_VISNING_MS = 7000;
+const KARUSELL_TONING_MS = 1200;
+
+/**
+ * Bildkarusell i heron. Ingen zoom och ingen glidning: bilderna byts med en
+ * mjuk övertoning, där den nya tonar fram ovanpå den gamla.
+ *
+ * Laddningen hålls lätt: bara första bilden finns i sidan från början
+ * (priority, laddas först). Nästa bild läggs till först när sidan har laddat
+ * klart och den visade bilden är på plats, och bara en bild i taget, strax
+ * innan den behövs. Bytet sker först när nästa bild faktiskt har laddat.
+ * Med prefers-reduced-motion står första bilden still och inga fler laddas.
+ */
+function HeroCarousel({ images }: { images: string[] }) {
+  const antal = images.length;
+  const [aktiv, setAktiv] = useState(0);
+  const [forra, setForra] = useState<number | null>(null);
+  const [laddade, setLaddade] = useState<ReadonlySet<number>>(() => new Set());
+  const [rullar, setRullar] = useState(false);
+
+  const markeraLaddad = useCallback((index: number) => {
+    setLaddade((prev) => (prev.has(index) ? prev : new Set(prev).add(index)));
+  }, []);
+
+  // Rotera först när sidan har laddat klart, och aldrig vid reducerad rörelse.
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const start = () => setRullar(true);
+    if (document.readyState === "complete") {
+      const t = window.setTimeout(start, 0);
+      return () => window.clearTimeout(t);
+    }
+    window.addEventListener("load", start, { once: true });
+    return () => window.removeEventListener("load", start);
+  }, []);
+
+  // Bilder i sidan: de som laddat plus en till – men bara bilden efter den som
+  // visas, inte längre fram. Efter ett varv är alla kvar och inget laddas om.
+  const monterade = rullar
+    ? Math.min(antal, laddade.size + 1, Math.max(aktiv + 2, laddade.size))
+    : 1;
+
+  // Byt när visningstiden gått och nästa bild har laddat.
+  useEffect(() => {
+    if (!rullar) return;
+    const nasta = (aktiv + 1) % antal;
+    if (!laddade.has(nasta)) return;
+    const t = window.setTimeout(() => {
+      setForra(aktiv);
+      setAktiv(nasta);
+    }, KARUSELL_VISNING_MS);
+    return () => window.clearTimeout(t);
+  }, [rullar, aktiv, laddade, antal]);
+
+  return (
+    <div aria-hidden="true" className="absolute inset-0 isolate">
+      {images.slice(0, monterade).map((src, i) => (
+        <div
+          key={src}
+          className={cn(
+            "absolute inset-0 transition-opacity ease-in-out motion-reduce:transition-none",
+            i === aktiv ? "z-[2] opacity-100" : i === forra ? "z-[1] opacity-100" : "z-0 opacity-0",
+          )}
+          style={{ transitionDuration: `${KARUSELL_TONING_MS}ms` }}
+        >
+          <Image
+            ref={(img) => {
+              // Första bilden kan ha laddat innan React tog över sidan.
+              if (img?.complete && img.naturalWidth > 0) markeraLaddad(i);
+            }}
+            src={src}
+            alt=""
+            fill
+            sizes="100vw"
+            className="object-cover"
+            {...(i === 0 ? { priority: true } : { loading: "eager" as const, fetchPriority: "low" as const })}
+            onLoad={() => markeraLaddad(i)}
+          />
+        </div>
+      ))}
     </div>
   );
 }

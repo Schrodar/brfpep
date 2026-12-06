@@ -23,8 +23,13 @@
 export interface HeroBackground {
   /** Bakgrundsfilm. Går före bilden, som då blir poster tills filmen laddat. */
   video?: string;
-  /** Bakgrundsbild. Visas när ingen film används. */
+  /** Bakgrundsbild. Visas när ingen film eller karusell används. */
   image?: string;
+  /**
+   * Bildkarusell. Går före bilden. Första bilden laddas först, de andra en i
+   * taget efter att sidan laddat klart. Byts med övertoning, utan zoom.
+   */
+  carousel?: string[];
 }
 
 /**
@@ -34,8 +39,9 @@ export interface HeroBackground {
  *   image – visas när ingen film används
  *   båda bortkommenterade → den gröna bakgrunden (brand-800)
  *
- * Brf Pep (demon) visar en stillbild: public/images/hero-hoghus.webp (brun
- * höghusfasad med orange karmar), helt utan rörelse. Filmen ligger kvar i repot
+ * Brf Pep (demon) visar en bildkarusell som börjar med höghusfasaden
+ * (public/images/hero-hoghus.webp); ingen zoom, bara övertoning mellan bilderna.
+ * Filmen ligger kvar i repot
  * (public/videos/hero.mp4, 2,5 MB) men är bortkommenterad; med den raden
  * påslagen går filmen före igen, och då ska bilden vara hero-poster.webp
  * (filmens första ruta). Den äldre stillbilden ligger kvar som hero.webp.
@@ -43,6 +49,16 @@ export interface HeroBackground {
  */
 const hero: HeroBackground = {
   // video: process.env.NEXT_PUBLIC_HERO_VIDEO || "/videos/hero.mp4",
+  carousel: [
+    "/images/hero-hoghus.webp", // startbilden – laddas först
+    "/images/hero-bla-host.webp",
+    "/images/hero-vit-rod.webp",
+    "/images/hero-rod-luckor.webp",
+    "/images/hero-orange-balkonger.webp",
+    "/images/hero-rod-kasern.webp",
+    "/images/hero-gamla-stan.webp",
+    "/images/hero-vit-himmel.webp",
+  ],
   image: "/images/hero-hoghus.webp",
 };
 
