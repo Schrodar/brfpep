@@ -140,10 +140,10 @@ förrenderas med föreningens data, så bygget läser databasen, och `NEXT_PUBLI
 bakas in i klientkoden – ändras de krävs ett nytt bygge, inte bara omstart.
 `DIRECT_URL` behövs bara när migreringar körs (lokalt), inte i Coolify.
 
-Herofilmen för Brf Pep ligger i repot (`public/videos/hero.mp4`, komprimerad till
-2,5 MB) och följer med i bygget – `NEXT_PUBLIC_HERO_VIDEO` behövs inte. Sätts den
-ändå går den före. Posterbilden är filmens första ruta
-(`public/images/hero-poster.webp`).
+Heron för Brf Pep visar en stillbild (`public/images/hero-fasad.webp`) utan rörelse.
+Filmen ligger kvar i repot (`public/videos/hero.mp4`, 2,5 MB) men är
+bortkommenterad i `siteConfig.ts`; slås den på igen ska bilden vara filmens
+första ruta (`public/images/hero-poster.webp`).
 
 Servern har 2 vCPU/4 GB: ställ Coolify på **ett bygge i taget** (Servers →
 localhost → Advanced → Concurrent builds = 1). Dockerfilen sätter ett minnestak
@@ -350,8 +350,8 @@ som förut – bortsett från den guidade visningen.
    Båda bortkommenterade ger den gröna bakgrunden (`brand-800`), som är
    grundsidans standard. Bilden läggs i `public/images/`. Filmen ligger inte i
    repot: lägg den i `public/videos/` eller på en CDN och peka ut den med
-   `NEXT_PUBLIC_HERO_VIDEO` i deployens env (läses vid bygget). Bilden tonar
-   fram med en långsam zoom, och toningen över bild och film följer
+   `NEXT_PUBLIC_HERO_VIDEO` i deployens env (läses vid bygget). I brfpep ligger
+   bilden helt still (ingen zoom, ingen toning), och toningen över bild och film följer
    `--color-brand-900`.
 
 > **Sajtspecifikt – skriv inte över vid synk från BrfStart:** i kopiorna

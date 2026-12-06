@@ -34,16 +34,16 @@ export interface HeroBackground {
  *   image – visas när ingen film används
  *   båda bortkommenterade → den gröna bakgrunden (brand-800)
  *
- * Brf Pep (demon) har sin film i repot: public/videos/hero.mp4, komprimerad
- * till 2,5 MB (1280×720, H.264, utan ljud, faststart). NEXT_PUBLIC_HERO_VIDEO
- * går före om den är satt. Med film blir bilden poster: första rutan ur filmen,
- * så att inget byter motiv när filmen börjar. Stillbilden från tiden före
- * filmen ligger kvar som public/images/hero.webp.
+ * Brf Pep (demon) visar en stillbild: public/images/hero-fasad.webp (orange
+ * fasad med balkonger), helt utan rörelse. Filmen ligger kvar i repot
+ * (public/videos/hero.mp4, 2,5 MB) men är bortkommenterad; med den raden
+ * påslagen går filmen före igen, och då ska bilden vara hero-poster.webp
+ * (filmens första ruta). Den äldre stillbilden ligger kvar som hero.webp.
  * Raden och filerna är sajtspecifika – se README.
  */
 const hero: HeroBackground = {
-  video: process.env.NEXT_PUBLIC_HERO_VIDEO || "/videos/hero.mp4",
-  image: "/images/hero-poster.webp",
+  // video: process.env.NEXT_PUBLIC_HERO_VIDEO || "/videos/hero.mp4",
+  image: "/images/hero-fasad.webp",
 };
 
 export const siteConfig = {

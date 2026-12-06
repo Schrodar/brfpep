@@ -3,7 +3,6 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { TransitionLink } from "@/components/page-transition/TransitionLink";
 import { NavDrawer } from "@/components/layout/nav-drawer";
@@ -205,36 +204,12 @@ export function SiteHeader({
 }
 
 /**
- * Bakgrundsbilden i heron. Zoomen (.hero-image i globals.css) startar först
- * när bilden har laddat, så att den inte dyker upp mitt i rörelsen.
- *
- * Bilden har ofta laddat redan innan React tagit över sidan – då kommer ingen
- * load-händelse, så det kontrolleras när komponenten monteras. Skulle allt
- * annat utebli startar zoomen ändå efter en kort stund.
+ * Bakgrundsbilden i heron. Ligger helt still: ingen zoom och ingen toning.
  */
 function HeroImage({ src }: { src: string }) {
-  const [loaded, setLoaded] = useState(false);
-  const imgRef = useRef<HTMLImageElement>(null);
-
-  useEffect(() => {
-    const img = imgRef.current;
-    if (img?.complete && img.naturalWidth > 0) setLoaded(true);
-    const fallback = window.setTimeout(() => setLoaded(true), 2500);
-    return () => window.clearTimeout(fallback);
-  }, []);
-
   return (
-    <div aria-hidden="true" className={cn("hero-image absolute inset-0", loaded && "is-loaded")}>
-      <Image
-        ref={imgRef}
-        src={src}
-        alt=""
-        fill
-        priority
-        sizes="100vw"
-        className="object-cover"
-        onLoad={() => setLoaded(true)}
-      />
+    <div aria-hidden="true" className="absolute inset-0">
+      <Image src={src} alt="" fill priority sizes="100vw" className="object-cover" />
     </div>
   );
 }
