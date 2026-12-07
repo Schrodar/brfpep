@@ -184,7 +184,7 @@ export const kapitel: VisningsKapitel[] = [
         sida: "/",
         ingenRullning: true,
         rubrik: `${PRIS} – allt ingår`,
-        text: `Hemsidan med adminpanel, en databas för bilder, filer och nyheter, drift, support och egen domän – och hjälpen med nyckeltal och inloggning. Priset är ${PRIS_MOMS}.`,
+        text: `Hemsidan med adminpanel, databas för bilder, filer och nyheter, drift, support och egen domän. Även hjälp med nyckeltal samt löpande hantering av medlemskonton ingår. Vi ser till att nya medlemmar får tillgång till medlemssidan och hjälper befintliga medlemmar som saknar eller har tappat bort sina inloggningsuppgifter. Priset är inklusive moms ${PRIS_MOMS}.`,
       },
     ],
     nytta: [
