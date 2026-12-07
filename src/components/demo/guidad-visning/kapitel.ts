@@ -184,7 +184,7 @@ export const kapitel: VisningsKapitel[] = [
         sida: "/",
         ingenRullning: true,
         rubrik: `${PRIS} – allt ingår`,
-        text: `Hemsidan med adminpanel, en databas för bilder, filer och nyheter, drift, support och egen domän – och hjälpen med nyckeltal och inloggning. Priset är ${PRIS_MOMS}. Första året binder ni er i tolv månader, sedan finns ingen bindningstid. Digitala trapphustavlor finns som tillval.`,
+        text: `Hemsidan med adminpanel, en databas för bilder, filer och nyheter, drift, support och egen domän – och hjälpen med nyckeltal och inloggning. Priset är ${PRIS_MOMS}.`,
       },
     ],
     nytta: [
