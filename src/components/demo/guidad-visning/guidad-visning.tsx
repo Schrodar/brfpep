@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { useDemoForening } from "@/components/demo/use-demo-forening";
+import { useDemoForening, useDemoPris } from "@/components/demo/use-demo-forening";
 import { useTransition } from "@/components/page-transition/TransitionProvider";
 import { DEMO_ADMIN_COOKIE } from "@/lib/demo";
 import { cn } from "@/lib/utils";
@@ -19,7 +19,7 @@ import {
   useFramsteg,
   type Framsteg,
 } from "./framsteg";
-import { kapitelFor, medNamn, type VisningsSteg } from "./kapitel";
+import { kapitelFor, medNamn, medPris, STANDARDPRIS, type VisningsSteg } from "./kapitel";
 import { MENYKNAPP, MENYPANEL, menynArFramme, oppnaMenyn, stangMenyn } from "./meny";
 import { Pekare } from "./pekare";
 import { rektFor, Spotlight, type Rekt } from "./spotlight";
@@ -72,7 +72,9 @@ export function GuidadVisning({
   /** Numret i Boka en visning och avslutningen (DEMO_KONTAKT_TELEFON). */
   kontaktTelefon?: string;
 }) {
-  const kapitel = kapitelFor(demo);
+  // Priset från demolänken byts in i texterna här, en gång; namnet byts in där texterna visas.
+  const pris = useDemoPris() ?? STANDARDPRIS;
+  const kapitel = useMemo(() => medPris(kapitelFor(demo), pris), [demo, pris]);
   const forening = useDemoForening();
   const nyckel = nyckelFor(forening);
   const framsteg = useFramsteg(nyckel, kapitel);
@@ -469,6 +471,7 @@ export function GuidadVisning({
       <Avslutning
         kapitel={kapitel}
         forening={forening}
+        pris={pris}
         avklarade={antalAvklarade(framsteg, kapitel)}
         kontaktEpost={kontaktEpost}
         telefon={kontaktTelefon}

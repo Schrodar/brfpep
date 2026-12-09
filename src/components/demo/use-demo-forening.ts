@@ -1,7 +1,17 @@
 "use client";
 
 import { useMemo, useSyncExternalStore } from "react";
-import { DEMO_COOKIE, DEMO_FAKTA_COOKIE, DEMO_MAX_LANGD, tolkaFakta, type DemoFakta } from "@/lib/demo";
+import {
+  DEMO_COOKIE,
+  DEMO_FAKTA_COOKIE,
+  DEMO_MAX_LANGD,
+  DEMO_PRIS_COOKIE,
+  prisetGaller,
+  tolkaFakta,
+  tolkaPris,
+  type DemoFakta,
+  type DemoPris,
+} from "@/lib/demo";
 
 /**
  * Föreningens namn från demolänken (cookien som proxyn sätter), eller null.
@@ -24,6 +34,18 @@ export function useDemoFakta(): DemoFakta | null {
   return useMemo(() => tolkaFakta(json), [json]);
 }
 
+/**
+ * Priset från demolänken (se DemoPris i src/lib/demo.ts) så länge det gäller, annars null – då
+ * visar rundturen demons eget pris. Som namnet: null på servern och under hydreringen.
+ */
+export function useDemoPris(): DemoPris | null {
+  const json = useSyncExternalStore(ingenPrenumeration, lasPris, () => null);
+  return useMemo(() => {
+    const pris = tolkaPris(json);
+    return pris && prisetGaller(pris) ? pris : null;
+  }, [json]);
+}
+
 const ingenPrenumeration = () => () => {};
 
 function lasCookie(namn: string): string | null {
@@ -42,4 +64,8 @@ function lasNamn(): string | null {
 
 function lasFakta(): string | null {
   return lasCookie(DEMO_FAKTA_COOKIE);
+}
+
+function lasPris(): string | null {
+  return lasCookie(DEMO_PRIS_COOKIE);
 }

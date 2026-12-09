@@ -25,9 +25,15 @@
  * ("Brf Solbacken" / "er förening") och {foreningens} ("Brf Solbackens" /
  * "er förenings"), som byts mot namnet från den personliga demolänken.
  *
+ * {pris} ("280 kr i månaden") är priset från demolänken, annars STANDARDPRIS.
+ * {prisvillkor} är tomt, eller " och gäller om ni tackar ja senast 9 januari" när
+ * länken har ett kampanjpris – skrivet för att följa "Priset är inklusive moms".
+ *
  * Byter du id på ett steg eller kapitel tappar besökarna det sparade framsteget
  * för just det steget – inget annat.
  */
+
+import type { DemoPris } from "@/lib/demo";
 
 export interface VisningsSteg {
   id: string;
@@ -64,11 +70,49 @@ function adminBlock(n: number): string {
 }
 
 /**
- * Priset som visningens sista kapitel och avslutningen nämner. Samma som i säljbrevet
- * (webcrawlerns inställning Pris i brevet) – ändras det, ändra båda.
+ * Priset som visningens sista kapitel och avslutningen nämner när demolänken inte har något.
+ * Säljbrevet bär sitt eget pris i länken (se DemoPris i src/lib/demo.ts), så brevet och demon
+ * säger samma sak. Håll det lika med förvalet i webcrawlerns inställning Pris i brevet.
  */
-export const PRIS = "280 kr i månaden";
+export const STANDARDPRIS: DemoPris = { kr: 280, till: "" };
 export const PRIS_MOMS = "inklusive moms";
+
+/** 280 -> "280 kr i månaden", 1200 -> "1 200 kr i månaden". */
+export function visatPris(kr: number): string {
+  return `${kr.toLocaleString("sv-SE")} kr i månaden`;
+}
+
+/** Sista dagen för ett kampanjpris som texterna skriver den: "2027-01-09" -> "9 januari". */
+export function visatDatum(till: string): string {
+  return new Date(`${till}T12:00:00Z`).toLocaleDateString("sv-SE", {
+    day: "numeric",
+    month: "long",
+    timeZone: "Europe/Stockholm",
+  });
+}
+
+/**
+ * Byter {pris} och {prisvillkor} i alla kapitlens texter. Anropas med useMemo, så att listan är
+ * samma objekt så länge priset är detsamma (framstegen läses per kapitellista, se framsteg.ts).
+ */
+export function medPris(kapitel: VisningsKapitel[], pris: DemoPris): VisningsKapitel[] {
+  const villkor = pris.till ? ` och gäller om ni tackar ja senast ${visatDatum(pris.till)}` : "";
+  const byt = (text: string) =>
+    text.replaceAll("{pris}", visatPris(pris.kr)).replaceAll("{prisvillkor}", villkor);
+  return kapitel.map((k) => ({
+    ...k,
+    rubrik: byt(k.rubrik),
+    kort: byt(k.kort),
+    nytta: k.nytta.map(byt),
+    steg: k.steg.map((s) => ({
+      ...s,
+      rubrik: byt(s.rubrik),
+      text: byt(s.text),
+      ...(s.nytta === undefined ? {} : { nytta: byt(s.nytta) }),
+      ...(s.oppnaMeny === undefined ? {} : { oppnaMeny: { pekare: byt(s.oppnaMeny.pekare) } }),
+    })),
+  }));
+}
 
 export const kapitel: VisningsKapitel[] = [
   {
@@ -166,7 +210,7 @@ export const kapitel: VisningsKapitel[] = [
   {
     id: "support",
     rubrik: "Vi sköter resten",
-    kort: `Nyckeltalen, medlemmarnas inloggning och tekniken – ${PRIS}`,
+    kort: "Nyckeltalen, medlemmarnas inloggning och tekniken – {pris}",
     // Att vi uppdaterar nyckeltalen berättar steget "dokument" i första kapitlet, där
     // nyckeltalen visas.
     steg: [
@@ -183,14 +227,14 @@ export const kapitel: VisningsKapitel[] = [
         // Ingen markering: rutan visas mitt på startsidan.
         sida: "/",
         ingenRullning: true,
-        rubrik: `${PRIS} – allt ingår`,
-        text: `Hemsidan med adminpanel, databas för bilder, filer och nyheter, drift, support och egen domän. Även hjälp med nyckeltal samt löpande hantering av medlemskonton ingår. Vi ser till att nya medlemmar får tillgång till medlemssidan och hjälper befintliga medlemmar som saknar eller har tappat bort sina inloggningsuppgifter. Priset är inklusive moms ${PRIS_MOMS}.`,
+        rubrik: "{pris} – allt ingår",
+        text: `Hemsidan med adminpanel, databas för bilder, filer och nyheter, drift, support och egen domän. Även hjälp med nyckeltal samt löpande hantering av medlemskonton ingår. Vi ser till att nya medlemmar får tillgång till medlemssidan och hjälper befintliga medlemmar som saknar eller har tappat bort sina inloggningsuppgifter. Priset är ${PRIS_MOMS}{prisvillkor}.`,
       },
     ],
     nytta: [
       "Nyckeltalen uppdateras efter varje årsredovisning",
       "Hjälp med inloggning och nya ledamöter",
-      `${PRIS} ${PRIS_MOMS} – allt ingår`,
+      `{pris} ${PRIS_MOMS} – allt ingår`,
     ],
   },
 ];

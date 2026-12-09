@@ -209,6 +209,95 @@ export function demoSkript(demonamn: string): string {
   );
 }
 
+/**
+ * Priset som säljbrevet nämner, från demolänken: hela kronor i månaden inklusive moms, och för
+ * ett kampanjbrev sista dagen det gäller ('ÅÅÅÅ-MM-DD', annars tom). Rundturen visar det i stället
+ * för sitt eget pris (STANDARDPRIS i guidad-visning/kapitel.ts) till och med den dagen, så att
+ * brevet och demon alltid säger samma sak.
+ */
+export interface DemoPris {
+  kr: number;
+  till: string;
+}
+
+/** Priset från demolänken (se DemoPris), som JSON. Läses av webbläsaren, liksom namnet. */
+export const DEMO_PRIS_COOKIE = "demo_pris";
+/** Länkens parametrar för priset och sista dagen, och prisets egen signatur. */
+export const PRIS_PARAMETER = "p";
+export const PRIS_TILL_PARAMETER = "pd";
+export const PRIS_SIGNATUR = "ps";
+const STORSTA_PRIS = 99_999;
+
+/**
+ * Texten som prisets signatur räknas på: namnet, priset och sista dagen. Den börjar med ett annat
+ * kontrolltecken än faktatext, så de två kan aldrig ge samma signatur. Webcrawlern räknar
+ * likadant (mejl.pristext).
+ */
+export function pristext(namn: string, pris: DemoPris): string {
+  return ["\u0002pris", namn, String(pris.kr), pris.till].join("\u001f");
+}
+
+function giltigtDatum(text: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return false;
+  const dag = new Date(`${text}T00:00:00Z`);
+  return !Number.isNaN(dag.getTime()) && dag.toISOString().slice(0, 10) === text;
+}
+
+/** Ett pris som demon kan visa: heltal 1–99 999 kr och en giltig sista dag eller ingen. */
+function giltigtPris(kr: unknown, till: unknown): DemoPris | null {
+  if (typeof kr !== "number" || !Number.isInteger(kr) || kr < 1 || kr > STORSTA_PRIS) return null;
+  if (typeof till !== "string" || (till !== "" && !giltigtDatum(till))) return null;
+  return { kr, till };
+}
+
+/** Priset ur länkens parametrar, eller null om länken inte har något giltigt. */
+export function prisUrLank(params: URLSearchParams): DemoPris | null {
+  const kr = params.get(PRIS_PARAMETER);
+  if (kr === null || !/^[1-9]\d{0,4}$/.test(kr)) return null;
+  return giltigtPris(Number(kr), params.get(PRIS_TILL_PARAMETER) ?? "");
+}
+
+export async function verifieraPris(
+  namn: string,
+  pris: DemoPris,
+  sig: string,
+  hemlighet: string,
+): Promise<boolean> {
+  if (!namn || !hemlighet || sig.length !== SIGNATURLANGD) return false;
+  return likaSakert(await signatur(pristext(namn, pris), hemlighet), sig.toLowerCase());
+}
+
+/** Dagens datum i Sverige, 'ÅÅÅÅ-MM-DD'. */
+export function idagISverige(nu: Date = new Date()): string {
+  return new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Stockholm" }).format(nu);
+}
+
+/** Sant så länge priset gäller: alltid utan sista dag, annars till och med den dagen (svensk tid). */
+export function prisetGaller(pris: DemoPris, idag: string = idagISverige()): boolean {
+  return !pris.till || idag <= pris.till;
+}
+
+/** Värdet i cookien demo_pris. */
+export function prisCookie(pris: DemoPris): string {
+  return JSON.stringify({ kr: pris.kr, till: pris.till });
+}
+
+/**
+ * Priset ur cookiens JSON, eller null om den saknas eller inte går att läsa. Besökaren kan ändra
+ * cookien i sin egen webbläsare, som namnet, men aldrig en länk som någon annan öppnar.
+ */
+export function tolkaPris(json: string | null): DemoPris | null {
+  if (!json) return null;
+  try {
+    const varde: unknown = JSON.parse(json);
+    if (!varde || typeof varde !== "object") return null;
+    const { kr, till } = varde as Record<string, unknown>;
+    return giltigtPris(kr, till ?? "");
+  } catch {
+    return null;
+  }
+}
+
 /** Länkens signatur ur ett giltigt bevis, annars null. */
 export async function lasLankbevis(varde: string | undefined, hemlighet: string): Promise<string | null> {
   if (!varde || !hemlighet) return null;

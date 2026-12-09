@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { antalAvklarade, type Framsteg } from "./framsteg";
-import { kapitelgranser, medNamn, PRIS, PRIS_MOMS, type VisningsKapitel } from "./kapitel";
+import type { DemoPris } from "@/lib/demo";
+import { kapitelgranser, medNamn, PRIS_MOMS, visatDatum, visatPris, type VisningsKapitel } from "./kapitel";
 import { Kontaktformular } from "./kontaktformular";
 import { Bock, Dialogruta, knapp, Progressbar, Progressring, StangIkon, TillvalEtikett } from "./ui";
 
@@ -256,6 +257,7 @@ export function Kapitelmeny({
 export function Avslutning({
   kapitel,
   forening,
+  pris,
   avklarade,
   kontaktEpost,
   telefon,
@@ -263,6 +265,8 @@ export function Avslutning({
 }: {
   kapitel: VisningsKapitel[];
   forening: string | null;
+  /** Priset från demolänken, annars STANDARDPRIS. */
+  pris: DemoPris;
   /** Antal avklarade (inte överhoppade) kapitel. */
   avklarade: number;
   /** Mottagaren för kontaktformuläret, som reserv om det inte går att skicka. */
@@ -306,8 +310,14 @@ export function Avslutning({
           sköter innehållet, vi sköter resten.
         </p>
         <p className="mt-3 text-[15px] font-semibold text-ink">
-          {PRIS} {PRIS_MOMS} – drift, support, egen domän och en databas för bilder, filer och nyheter ingår.
+          {visatPris(pris.kr)} {PRIS_MOMS} – drift, support, egen domän och en databas för bilder, filer och
+          nyheter ingår.
         </p>
+        {pris.till ? (
+          <p className="mt-1 text-[15px] text-muted">
+            Priset gäller om ni tackar ja senast {visatDatum(pris.till)}.
+          </p>
+        ) : null}
       </div>
 
       <ul className="grid gap-x-6 gap-y-4 px-6 py-6 sm:grid-cols-2 sm:px-9">

@@ -3,15 +3,23 @@ import {
   DEMO_COOKIE,
   DEMO_FAKTA_COOKIE,
   DEMO_LANK_COOKIE,
+  DEMO_PRIS_COOKIE,
   demolageAktivt,
   FAKTA_PARAMETRAR,
   FAKTA_SIGNATUR,
   faktaCookie,
   faktaUrLank,
   lankbevis,
+  PRIS_PARAMETER,
+  PRIS_SIGNATUR,
+  PRIS_TILL_PARAMETER,
+  prisCookie,
+  prisetGaller,
+  prisUrLank,
   stadaNamn,
   verifieraDemolank,
   verifieraFakta,
+  verifieraPris,
 } from "@/lib/demo";
 import { noteraHandelse, troligRobot } from "@/lib/demo-handelser";
 
@@ -32,6 +40,10 @@ const TRETTIO_DAGAR = 60 * 60 * 24 * 30;
  * Länken kan också ha föreningens adress och organisationsnummer (a, pn, o, n) med en egen
  * signatur (t), se DemoFakta. De sparas i en egen cookie bara när den signaturen stämmer.
  *
+ * Priset i brevet (p, och pd för ett kampanjpris) har också en egen signatur (ps), se DemoPris.
+ * Det sparas bara när signaturen stämmer och priset fortfarande gäller; annars visar rundturen
+ * demons eget pris.
+ *
  * Ett program som hämtar länken för en förhandsvisning (en chatt, Teams, Slack …) följer inte
  * med cookies till startsidan och skulle då visa demoföreningens namn. Det får i stället en
  * liten sida med föreningens eget namn i rubriken (se forhandsvisning).
@@ -51,7 +63,17 @@ async function demolank(request: NextRequest, notera: boolean) {
   const sig = params.get("s");
 
   const ovriga = new URLSearchParams(params);
-  for (const parameter of ["f", "s", "prov", FAKTA_SIGNATUR, ...FAKTA_PARAMETRAR.map(([p]) => p)]) {
+  const lankensParametrar = [
+    "f",
+    "s",
+    "prov",
+    FAKTA_SIGNATUR,
+    ...FAKTA_PARAMETRAR.map(([p]) => p),
+    PRIS_PARAMETER,
+    PRIS_TILL_PARAMETER,
+    PRIS_SIGNATUR,
+  ];
+  for (const parameter of lankensParametrar) {
     ovriga.delete(parameter);
   }
   const resten = ovriga.toString();
@@ -76,6 +98,17 @@ async function demolank(request: NextRequest, notera: boolean) {
     response.cookies.set(DEMO_FAKTA_COOKIE, faktaCookie(fakta), { ...cookie, httpOnly: false });
   } else {
     response.cookies.set(DEMO_FAKTA_COOKIE, "", { ...cookie, httpOnly: false, maxAge: 0 });
+  }
+  // Priset likaså: utan giltigt pris tas en tidigare länks pris bort, och demon visar sitt eget.
+  const pris = prisUrLank(params);
+  if (
+    pris &&
+    prisetGaller(pris) &&
+    (await verifieraPris(namn, pris, params.get(PRIS_SIGNATUR) ?? "", hemlighet))
+  ) {
+    response.cookies.set(DEMO_PRIS_COOKIE, prisCookie(pris), { ...cookie, httpOnly: false });
+  } else {
+    response.cookies.set(DEMO_PRIS_COOKIE, "", { ...cookie, httpOnly: false, maxAge: 0 });
   }
 
   if (params.has("prov")) {
