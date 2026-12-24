@@ -118,7 +118,7 @@ export const kapitel: VisningsKapitel[] = [
   {
     id: "hemsidan",
     rubrik: "{foreningens} hemsida",
-    kort: "Ansikte utåt, nyheter, ekonomi och dokument – allt de boende behöver på ett ställe",
+    kort: "Ansikte utåt, nyheter, vanliga frågor, ekonomi och dokument – allt de boende behöver på ett ställe",
     steg: [
       {
         id: "forstasida",
@@ -139,6 +139,16 @@ export const kapitel: VisningsKapitel[] = [
         nytta: "Ersätter lappar, utskick och långa mejlkedjor",
       },
       {
+        // Texterna på sidan ligger i koden (src/config/faq.ts), så steget lovar inte att
+        // styrelsen kan ändra dem i adminpanelen.
+        id: "vanliga-fragor",
+        sida: "/vanliga-fragor",
+        mal: ['[data-tour="vanliga-fragor"]', "main header"],
+        rubrik: "Svaren finns innan frågan ställs",
+        text: "Tvättstuga, parkering, andrahandsuthyrning: de boende klickar på ett ämne och får svaret direkt.",
+        nytta: "Färre mejl med samma fråga till styrelsen",
+      },
+      {
         // Nyckeltalen, årsredovisningarna och stadgarna i ett steg, på en sida som finns
         // för visningen. På datorn ligger rutan bredvid blocket, på mobilen syns
         // nyckeltalen ovanför arket.
@@ -153,6 +163,7 @@ export const kapitel: VisningsKapitel[] = [
     nytta: [
       "Ett professionellt ansikte utåt för {forening}",
       "Nyheter som når alla boende",
+      "Svar på vanliga frågor utan mejl till styrelsen",
       "Ekonomin och dokumenten som alla hittar själva",
     ],
   },

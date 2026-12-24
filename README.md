@@ -281,9 +281,11 @@ Se `src/lib/demo-admin.ts`. Utan `DEMO_MODE` svarar `/admin/demo` 404.
 
 **Guidad visning:** besökaren får en välkomstruta med en kapitelindelad rundtur
 (`src/components/demo/guidad-visning/`) – även utan `DEMO_MODE`. Rundturen har fyra korta
-kapitel, nio steg: hemsidan, styrelsens arbetsverktyg, försäljningen och "Vi sköter resten" –
-hjälpen med medlemmarnas inloggning och nya ledamöter, och sist priset (`PRIS` i
-`kapitel.ts`, samma som i webcrawlerns inställning "Pris i brevet"). Hemsidans sista steg
+kapitel, tio steg: hemsidan, styrelsens arbetsverktyg, försäljningen och "Vi sköter resten" –
+hjälpen med medlemmarnas inloggning och nya ledamöter, och sist priset (`STANDARDPRIS` i
+`kapitel.ts`, samma som i webcrawlerns inställning "Pris i brevet"; har demolänken ett eget
+pris visas det i stället). Hemsidans tredje steg visar `/vanliga-fragor`, vars ämnen och svar
+ligger i `src/config/faq.ts`. Hemsidans sista steg
 visar `/ekonomi-och-dokument`: nyckeltalen, årsredovisningarna och stadgarna på en sida,
 och att JnM uppdaterar nyckeltalen efter varje årsredovisning. Sidan finns för visningen och
 ligger inte i menyn; `/ekonomi`, `/arsredovisningar` och `/stadgar` är som förut. Adminsidorna visas i

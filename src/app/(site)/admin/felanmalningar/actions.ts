@@ -24,6 +24,7 @@ function revalidate() {
   revalidatePath("/admin");
   revalidatePath("/felanmalan");
   revalidatePath("/kontakt");
+  revalidatePath("/vanliga-fragor");
   // Märket och statusarna på medlemmarnas egna sidor.
   revalidatePath("/medlem", "layout");
 }
