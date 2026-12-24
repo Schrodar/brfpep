@@ -215,11 +215,16 @@ export function GuidadVisning({
   useEffect(() => {
     if (!pastegNyckel || !steg) return;
     const start = Date.now();
+    // Efter ett sidbyte rullar Next mjukt mot toppen. Så länge sidan rör sig säger målets
+    // plats inget om var det hamnar.
+    let senasteY = window.scrollY;
     const leta = () => {
+      const iRorelse = Math.abs(window.scrollY - senasteY) >= 1;
+      senasteY = window.scrollY;
       const el = hittaMal(malValjare);
       if (!el && malValjare?.length && Date.now() - start < VANTA_PA_MAL_MS) return false;
       // Steg med ingenRullning rullas till toppen av effekten som låser rullningen.
-      if (el && !steg.ingenRullning) scrollaTill(el, reducerad);
+      if (el && !steg.ingenRullning) scrollaTill(el, reducerad, iRorelse);
       setHittat({ nyckel: pastegNyckel, el });
       return true;
     };
@@ -619,9 +624,10 @@ function arFast(el: Element): boolean {
 
 /**
  * Rullar elementet till en bekväm plats: en bit under överkanten. På mobilen
- * ligger rutan som ett ark längst ned, så elementet hamnar högt upp.
+ * ligger rutan som ett ark längst ned, så elementet hamnar högt upp. Ligger det redan
+ * bra får sidan stå – men bara om den står still.
  */
-function scrollaTill(el: Element, reducerad: boolean) {
+function scrollaTill(el: Element, reducerad: boolean, iRorelse: boolean) {
   if (arFast(el)) return;
   const r = el.getBoundingClientRect();
   const hojd = window.innerHeight;
@@ -629,7 +635,7 @@ function scrollaTill(el: Element, reducerad: boolean) {
   const topp = mobil ? 88 : 72;
   // Utrymmet under elementet som informationsrutan behöver (mobil: arket).
   const reserv = mobil ? hojd * 0.5 : RUTANS_HOJD;
-  if (r.top >= topp && r.bottom + reserv <= hojd) return;
+  if (!iRorelse && r.top >= topp && r.bottom + reserv <= hojd) return;
   const onskad = mobil ? topp : Math.max(topp, (hojd - r.height - RUTANS_HOJD) / 2);
   window.scrollTo({ top: window.scrollY + r.top - onskad, behavior: reducerad ? "auto" : "smooth" });
 }
