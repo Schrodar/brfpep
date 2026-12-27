@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { apiNyckel, demolageAktivt, likaSakert } from "@/lib/demo";
+import { apiHinder } from "@/lib/demo";
 import { hamtaHandelser } from "@/lib/demo-handelser";
 
 export const dynamic = "force-dynamic";
@@ -18,11 +18,8 @@ const STORSTA_ANTAL = 500;
  * och mer: true när det finns fler. Utan demoläge eller hemlighet finns routen inte (404).
  */
 export async function GET(request: NextRequest) {
-  const hemlighet = process.env.DEMO_LINK_SECRET ?? "";
-  if (!demolageAktivt() || !hemlighet) return svar(404, { fel: "Finns inte." });
-
-  const auth = request.headers.get("authorization") ?? "";
-  if (!likaSakert(auth, `Bearer ${await apiNyckel(hemlighet)}`)) return svar(401, { fel: "Fel nyckel." });
+  const hinder = await apiHinder(request.headers);
+  if (hinder) return svar(hinder.status, { fel: hinder.fel });
 
   const params = request.nextUrl.searchParams;
   const efter = Number(params.get("efter") ?? 0);

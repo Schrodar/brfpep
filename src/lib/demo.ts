@@ -90,12 +90,23 @@ export async function verifieraDemolank(
  */
 
 /**
- * Nyckeln som webcrawlern hämtar demons händelser med (GET /api/demo-handelser). Den
- * härleds ur DEMO_LINK_SECRET, så ingen ny hemlighet behövs. Webcrawlern räknar likadant
- * (demohandelser.api_nyckel).
+ * Nyckeln som webcrawlern hämtar demons händelser med (GET /api/demo-handelser) och sköter
+ * notisen i mobilen med (/api/demo-mobil). Den härleds ur DEMO_LINK_SECRET, så ingen ny
+ * hemlighet behövs. Webcrawlern räknar likadant (demohandelser.api_nyckel).
  */
 export function apiNyckel(hemlighet: string): Promise<string> {
   return signatur("\u0000demohandelser", hemlighet);
+}
+
+/**
+ * Vad som hindrar webcrawlern från att använda sina routes, eller null när nyckeln stämmer. Utan
+ * demoläge eller hemlighet finns de inte (404).
+ */
+export async function apiHinder(headers: Headers): Promise<{ status: number; fel: string } | null> {
+  const hemlighet = process.env.DEMO_LINK_SECRET ?? "";
+  if (!demolageAktivt() || !hemlighet) return { status: 404, fel: "Finns inte." };
+  const auth = headers.get("authorization") ?? "";
+  return likaSakert(auth, `Bearer ${await apiNyckel(hemlighet)}`) ? null : { status: 401, fel: "Fel nyckel." };
 }
 
 /**

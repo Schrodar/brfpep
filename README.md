@@ -246,6 +246,31 @@ och hur de nås (`src/lib/demo-handelser.ts`).
   <nyckel>`. Nyckeln härleds ur `DEMO_LINK_SECRET` (`apiNyckel`), så ingen ny hemlighet
   behövs. Utan `DEMO_MODE` eller hemlighet svarar routen 404.
 
+**Notisen i säljarens mobil:** när någon öppnar sin personliga länk eller skickar
+kontaktformuläret kan demon skicka en webbnotis till säljarens mobil, med föreningen och numret
+att ringa (`src/lib/mobilnotis.ts`). Webcrawlern ringer själv bara när datorn är på.
+
+- **Mobilen kopplas** på sidan `/mobil` med en engångskod från webcrawlern (sex siffror, tio
+  minuter, fem försök). På iPhone måste sidan ligga på hemskärmen. Sidan är inte länkad någonstans,
+  och bara den registrerar `public/mobil-sw.js`, så demons besökare märker inget av den.
+- **Ringlistan** kommer från webcrawlern: ett kort per förening, efter länkens signatur, med
+  raderna i notisen, ringknappen och när breven gick. Demon avgör när det ringer, med samma
+  regler som `notiser.py` i webcrawlern. Ändras reglerna på ett ställe ska de ändras på båda.
+- **Lagringen:** `jnm.mobiler`, `jnm.ringlista` och `jnm.mobilkod`, bredvid händelseloggen, skapas
+  när de behövs. Ringlistan har föreningarnas nummer. Den sparas bara medan en mobil är kopplad,
+  och högst 90 dagar efter att webcrawlern senast lämnade den.
+- **Utskicket** (`src/lib/webbpush.ts`) följer Web Push (RFC 8030, 8291 och 8292) utan extra paket.
+  Innehållet är krypterat till mobilen, så Google och Apple kan inte läsa det. Nyckelparet härleds
+  ur `DEMO_LINK_SECRET`, så ingen ny miljövariabel behövs. Byts hemligheten måste mobilerna kopplas
+  om. Servern anropar bara webbläsarnas egna pushtjänster. Notisen skickas efter svaret (`after`),
+  så besökaren väntar inte på den. Går den inte fram prövas den igen efter 2 och 10 sekunder.
+- **En mobil som pushtjänsten inte känner till** (404 eller 410) räknas bort, och appen visar att
+  den måste kopplas igen. Det gäller inte de första tio minuterna: Google kan svara så strax efter
+  kopplingen.
+- **API:** `/api/demo-mobil` är webcrawlerns, med samma nyckel som ovan: `GET` mobilerna, `PUT`
+  ringlistan, `POST {"gor": "kod" | "prova"}` och `DELETE ?id=`. `/api/demo-mobil/telefon` är
+  mobilens egen.
+
 **Miljövariabler i Coolify** (utöver tabellen ovan):
 
 | Variabel | Vid bygget | Vid körning |
@@ -418,6 +443,7 @@ npm run build      # produktionsbygge (prisma generate + next build)
 npm run start      # kör produktionsbygget
 npm run lint       # ESLint
 npm run typecheck  # TypeScript utan att bygga
+npm test           # enhetstester (src/**/*.test.ts)
 npm run db:push    # synka schema till databasen (utan migrationsfiler)
 npm run db:migrate # skapa/apply migration (dev)
 npm run db:seed    # seeda demoinnehåll

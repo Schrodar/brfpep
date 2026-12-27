@@ -1,3 +1,5 @@
+import { after } from "next/server";
+import { notisera } from "@/lib/mobilnotis";
 import { prisma } from "@/lib/prisma";
 
 /**
@@ -8,7 +10,8 @@ import { prisma } from "@/lib/prisma";
  *
  * Webcrawlern hämtar dem med GET /api/demo-handelser och kopplar dem till rätt förening
  * via länkens signatur. En öppning sparar föreningens namn, signaturen och tiden – ingen
- * IP-adress, webbläsare eller sidvisning. Händelser äldre än ett år tas bort.
+ * IP-adress, webbläsare eller sidvisning. Händelser äldre än ett år tas bort. En händelse kan
+ * också ringa i säljarens mobil (src/lib/mobilnotis.ts).
  *
  * Tabellen jnm.demohandelser ligger i demons egen Postgres, men i ett eget schema utanför
  * Prisma-schemat: schemat ägs av BrfStart, och demo:db:push och demo:import rör bara
@@ -69,8 +72,8 @@ async function medTidsgrans<T>(lofte: Promise<T>, ms: number): Promise<T> {
 }
 
 /**
- * Sparar en händelse. Kastar aldrig och väntar högst två sekunder: länken och formuläret
- * ska fungera även när databasen inte svarar.
+ * Sparar en händelse och ringer i mobilen om den ska det. Kastar aldrig och väntar högst två
+ * sekunder: länken och formuläret ska fungera även när databasen inte svarar.
  */
 export async function noteraHandelse(handelse: {
   typ: Handelsetyp;
@@ -82,10 +85,17 @@ export async function noteraHandelse(handelse: {
   const { typ, namn, signatur, robot = false, uppgifter } = handelse;
   const arbete = (async () => {
     await skapaTabellen();
-    await prisma.$executeRaw`INSERT INTO jnm.demohandelser (typ, namn, signatur, robot, uppgifter)
-      VALUES (${typ}, ${namn}, ${signatur}, ${robot}, ${uppgifter ? JSON.stringify(uppgifter) : null}::jsonb)`;
+    const [{ id }] = await prisma.$queryRaw<{ id: bigint }[]>`
+      INSERT INTO jnm.demohandelser (typ, namn, signatur, robot, uppgifter)
+      VALUES (${typ}, ${namn}, ${signatur}, ${robot}, ${uppgifter ? JSON.stringify(uppgifter) : null}::jsonb)
+      RETURNING id`;
     await prisma.$executeRawUnsafe("DELETE FROM jnm.demohandelser WHERE tid < now() - interval '1 year'");
+    return Number(id);
   })();
+  if (!robot) {
+    // Körs när besökaren har fått sitt svar. Sparades händelsen inte blir det ingen notis.
+    after(() => arbete.then((id) => notisera({ id, typ, namn, signatur, uppgifter }), () => {}));
+  }
   try {
     await medTidsgrans(arbete, TIDSGRANS_MS);
   } catch (fel) {
