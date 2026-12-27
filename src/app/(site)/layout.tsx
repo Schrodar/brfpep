@@ -1,3 +1,4 @@
+export const dynamic = "force-dynamic";
 import { SiteChrome } from "@/components/layout/site-chrome";
 
 /** Sajtens alla sidor – publika, medlemmar och admin – med header och footer. */
