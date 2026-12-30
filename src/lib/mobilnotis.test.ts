@@ -26,6 +26,21 @@ test("ett klick strax efter brevet ringer inte, men nästa klick gör det", () =
   assert.equal(nyttBesok([BREV + 5_000, BREV + 90 * MIN], [BREV]), 1);
 });
 
+test("klient-bekräftat besök inom två minuter ringer direkt och aldrig två gånger", () => {
+  // Öppning 15s efter brevet är tyst tills webbläsaren bekräftar 3s senare.
+  assert.equal(nyttBesok([{ tid: BREV + 15_000 }], [BREV]), null);
+  assert.equal(nyttBesok([{ tid: BREV + 15_000 }, { tid: BREV + 18_000, bekraftad: true }], [BREV]), 1);
+  // Ett extra klick senare i samma besök ska inte ringa en gång till.
+  assert.equal(
+    nyttBesok([{ tid: BREV + 15_000 }, { tid: BREV + 18_000, bekraftad: true }, { tid: BREV + 10 * MIN }], [BREV]),
+    null,
+  );
+  // Ett vanligt besök efter 60 min ringer direkt vid öppningen och inte igen vid klient-bekräftelsen.
+  const sent = BREV + 60 * MIN;
+  assert.equal(nyttBesok([{ tid: sent }], [BREV]), 1);
+  assert.equal(nyttBesok([{ tid: sent }, { tid: sent + 3_000, bekraftad: true }], [BREV]), null);
+});
+
 test("alla breven räknas, inte bara det senaste", () => {
   const andra = BREV + 7 * 24 * 60 * MIN;
   assert.equal(nyttBesok([BREV + 60 * MIN, andra + MIN], [BREV, andra]), null);

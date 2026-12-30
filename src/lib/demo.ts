@@ -15,9 +15,14 @@
 export const DEMO_COOKIE = "demo_forening";
 /**
  * Bevis på vilken förenings länk besökaren kom från (se lankbevis). httpOnly: bara servern
- * läser det, när kontaktformuläret skickas.
+ * läser det, när kontaktformuläret skickas eller webbläsaren bekräftar besöket.
  */
 export const DEMO_LANK_COOKIE = "demo_lank";
+/**
+ * Kortlivad flagga (inte httpOnly) som säger åt webbläsaren att bekräfta ett riktigt besök via
+ * POST /api/demo-bekrafta. Rensas direkt efter bekräftelsen, och sätts aldrig för prov=1.
+ */
+export const DEMO_BEKRAFTA_COOKIE = "demo_bekrafta";
 /** Visningsläget för adminpanelen (se src/lib/demo-admin.ts). */
 export const DEMO_ADMIN_COOKIE = "demo_admin";
 /**

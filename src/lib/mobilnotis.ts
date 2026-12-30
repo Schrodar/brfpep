@@ -81,7 +81,7 @@ export interface Mobilstatus {
 
 interface Handelse {
   id: number;
-  typ: "öppnad" | "kontakt";
+  typ: "öppnad" | "bekräftad" | "kontakt";
   namn: string | null;
   signatur: string | null;
   uppgifter?: Record<string, string>;
@@ -158,10 +158,11 @@ async function meddelandeOm(handelse: Handelse, nu: Date): Promise<Meddelande | 
   if (handelse.typ === "kontakt") return { ...grund, ...omKontakten(handelse, kort) };
 
   if (!kort || (kort.tyst_till && nu < new Date(kort.tyst_till))) return null;
-  const klick = await prisma.$queryRaw<{ tid: Date }[]>`SELECT tid FROM jnm.demohandelser
-    WHERE signatur = ${signatur} AND NOT robot AND id <= ${handelse.id}::bigint ORDER BY id`;
+  const klick = await prisma.$queryRaw<{ tid: Date; typ: string }[]>`SELECT tid, typ FROM jnm.demohandelser
+    WHERE signatur = ${signatur} AND NOT robot AND typ IN ('öppnad', 'bekräftad')
+      AND id <= ${handelse.id}::bigint ORDER BY id`;
   const besok = nyttBesok(
-    klick.map(({ tid }) => tid.getTime()),
+    klick.map(({ tid, typ }) => ({ tid: tid.getTime(), bekraftad: typ === "bekräftad" })),
     kort.mejlat.map((tid) => Date.parse(tid)),
   );
   if (!besok) return null;
@@ -173,22 +174,27 @@ async function meddelandeOm(handelse: Handelse, nu: Date): Promise<Meddelande | 
   };
 }
 
+export type BesokKlick = number | { tid: number; bekraftad?: boolean };
+
 /**
  * Vilket besök i ordningen det sista klicket är, eller null när det inte ska ringa: besöket har redan
- * ringt, eller så kom klicket inom två minuter efter ett brev. Klickar de en gång till senare under samma
- * besök ringer det då. Tiderna är i millisekunder, klicken i ordning.
+ * ringt, eller så kom klicket inom två minuter efter ett brev utan klient-bekräftelse. Kommer en
+ * klient-bekräftelse (typ='bekräftad') från webbläsaren, eller ett klick senare under samma besök,
+ * ringer det då. Tiderna är i millisekunder, klicken i ordning.
  */
-export function nyttBesok(klick: number[], mejlat: number[]): number | null {
+export function nyttBesok(klick: BesokKlick[], mejlat: number[]): number | null {
+  const normal = klick.map((k) => (typeof k === "number" ? { tid: k, bekraftad: false } : k));
   const osaker = (tid: number) => mejlat.some((brev) => tid >= brev && tid - brev <= OSAKERT_MS);
-  const besok: number[][] = [];
-  for (const tid of klick) {
+  const arSaker = (k: { tid: number; bekraftad?: boolean }) => Boolean(k.bekraftad) || !osaker(k.tid);
+  const besok: { tid: number; bekraftad?: boolean }[][] = [];
+  for (const k of normal) {
     const senaste = besok.at(-1);
-    if (senaste && tid - senaste[0] <= SAMMA_BESOK_MS) senaste.push(tid);
-    else besok.push([tid]);
+    if (senaste && k.tid - senaste[0].tid <= SAMMA_BESOK_MS) senaste.push(k);
+    else besok.push([k]);
   }
   const detta = besok.at(-1);
-  if (!detta || osaker(detta.at(-1)!) || detta.slice(0, -1).some((tid) => !osaker(tid))) return null;
-  return besok.filter((klicken) => !osaker(klicken.at(-1)!)).length;
+  if (!detta || !arSaker(detta.at(-1)!) || detta.slice(0, -1).some(arSaker)) return null;
+  return besok.filter((klicken) => klicken.some(arSaker)).length;
 }
 
 /** Sant när klockan i Sverige är mellan tiderna i ringlistan, eller mellan 8 och 21 innan den har kommit. */

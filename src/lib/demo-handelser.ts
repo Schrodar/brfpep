@@ -3,22 +3,23 @@ import { notisera } from "@/lib/mobilnotis";
 import { prisma } from "@/lib/prisma";
 
 /**
- * Demons händelselogg för säljet. Två slags händelser sparas:
+ * Demons händelselogg för säljet. Tre slags händelser sparas:
  *
- *   öppnad   en personlig demolänk från säljbrevet öppnades (src/app/api/demo-lank)
- *   kontakt  någon skickade den guidade visningens kontaktformulär (src/app/api/demo-kontakt)
+ *   öppnad     en personlig demolänk från säljbrevet öppnades (src/app/api/demo-lank)
+ *   bekräftad  en riktig webbläsare visade sidan och bekräftade besöket (src/app/api/demo-bekrafta)
+ *   kontakt    någon skickade den guidade visningens kontaktformulär (src/app/api/demo-kontakt)
  *
  * Webcrawlern hämtar dem med GET /api/demo-handelser och kopplar dem till rätt förening
- * via länkens signatur. En öppning sparar föreningens namn, signaturen och tiden – ingen
- * IP-adress, webbläsare eller sidvisning. Händelser äldre än ett år tas bort. En händelse kan
- * också ringa i säljarens mobil (src/lib/mobilnotis.ts).
+ * via länkens signatur. En öppning eller bekräftelse sparar bara föreningens namn, signaturen och
+ * tiden – ingen IP-adress, webbläsare eller sidvisning. Händelser äldre än ett år tas bort. En
+ * händelse kan också ringa i säljarens mobil (src/lib/mobilnotis.ts).
  *
  * Tabellen jnm.demohandelser ligger i demons egen Postgres, men i ett eget schema utanför
  * Prisma-schemat: schemat ägs av BrfStart, och demo:db:push och demo:import rör bara
  * schemat public. Tabellen skapas första gången den behövs.
  */
 
-export type Handelsetyp = "öppnad" | "kontakt";
+export type Handelsetyp = "öppnad" | "bekräftad" | "kontakt";
 
 export interface Handelse {
   id: number;
@@ -124,6 +125,20 @@ export async function hamtaHandelser(efter: number, antal: number): Promise<{ ha
   };
 }
 
+/** Sant om samma länk redan bekräftats de senaste sekunderna (hindrar dubbletter från två flikar). */
+export async function nyligenBekraftad(signatur: string, sekunder = 60): Promise<boolean> {
+  try {
+    await skapaTabellen();
+    const rader = await prisma.$queryRaw<unknown[]>`SELECT 1 FROM jnm.demohandelser
+      WHERE signatur = ${signatur} AND typ = 'bekräftad'
+        AND tid > now() - (${sekunder}::int * interval '1 second')
+      LIMIT 1`;
+    return rader.length > 0;
+  } catch {
+    return false;
+  }
+}
+
 /*
  * Mejlservrar och chattappar hämtar länkar för att leta skadlig kod eller visa en
  * förhandsvisning. Sådana hämtningar sparas men märks, så att webcrawlern inte tar dem för
@@ -133,12 +148,17 @@ export async function hamtaHandelser(efter: number, antal: number): Promise<{ ha
 const ROBOT_RE =
   /(?<!cu)bot\b|crawl|spider|slurp|preview|scanner|headless|phantom|lighthouse|python|curl\/|wget|go-http|java\/|okhttp|axios|node-fetch|undici|facebookexternalhit|whatsapp\/|ms-office|microsoft office|safelinks|proofpoint|mimecast|barracuda|google-safety/i;
 
-/** Sant om förfrågan troligen kommer från ett program och inte från en människa. */
-export function troligRobot(headers: Headers): boolean {
+/** Sant om User-Agent eller förladdningsheaders tyder på ett program snarare än en människa. */
+export function arRobotAgent(headers: Headers): boolean {
   const ua = headers.get("user-agent") ?? "";
   if (!ua || ROBOT_RE.test(ua)) return true;
   const syfte = `${headers.get("sec-purpose") ?? ""} ${headers.get("purpose") ?? ""}`.toLowerCase();
-  if (syfte.includes("prefetch") || syfte.includes("prerender")) return true;
+  return syfte.includes("prefetch") || syfte.includes("prerender");
+}
+
+/** Sant om förfrågan troligen kommer från ett program och inte från en människa. */
+export function troligRobot(headers: Headers): boolean {
+  if (arRobotAgent(headers)) return true;
   // En människa som klickar på länken navigerar; webbläsare utan Sec-Fetch (äldre Safari) godtas.
   const lage = headers.get("sec-fetch-mode");
   return lage !== null && lage !== "navigate";

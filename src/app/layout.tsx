@@ -6,6 +6,7 @@ import { getAssociationProfile } from "@/lib/data";
 import { demolageAktivt, demoSkript, somDemon } from "@/lib/demo";
 import { shortNameOf } from "@/lib/utils";
 import { ChunkReloadGuard } from "@/components/chunk-reload-guard";
+import { DemoBekraftelse } from "@/components/demo/demo-bekraftelse";
 import "./globals.css";
 
 // Fraunces (rubriker i menyn) + Manrope (brödtext/länkar). Exponeras som
@@ -72,6 +73,7 @@ export default async function RootLayout({
     >
       <body className="theme-site">
         {demonamn !== null ? <script dangerouslySetInnerHTML={{ __html: demoSkript(demonamn) }} /> : null}
+        {demonamn !== null ? <DemoBekraftelse /> : null}
         {children}
         {/* Laddar om en flik som hamnat efter en ny deploy (src/lib/chunk-reload.ts). */}
         <ChunkReloadGuard />

@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import {
+  DEMO_BEKRAFTA_COOKIE,
   DEMO_COOKIE,
   DEMO_FAKTA_COOKIE,
   DEMO_LANK_COOKIE,
@@ -26,6 +27,7 @@ import { noteraHandelse, troligRobot } from "@/lib/demo-handelser";
 export const dynamic = "force-dynamic";
 
 const TRETTIO_DAGAR = 60 * 60 * 24 * 30;
+const TRETTIO_MINUTER = 60 * 30;
 
 /**
  * Säljbrevets personliga länk, /?f=<namn>&s=<signatur>. Proxyn skriver om startsidan hit när
@@ -114,9 +116,16 @@ async function demolank(request: NextRequest, notera: boolean) {
   if (params.has("prov")) {
     // En förhandsvisning ska aldrig räknas – inte heller ett kontaktformulär som skickas efteråt.
     response.cookies.set(DEMO_LANK_COOKIE, "", { ...cookie, httpOnly: true, maxAge: 0 });
+    response.cookies.set(DEMO_BEKRAFTA_COOKIE, "", { ...cookie, httpOnly: false, maxAge: 0 });
     return response;
   }
   response.cookies.set(DEMO_LANK_COOKIE, await lankbevis(sig, hemlighet), { ...cookie, httpOnly: true });
+  if (notera && !robot) {
+    // Säger åt webbläsaren att skicka en tyst klient-bekräftelse när sidan faktiskt visas.
+    response.cookies.set(DEMO_BEKRAFTA_COOKIE, "1", { ...cookie, httpOnly: false, maxAge: TRETTIO_MINUTER });
+  } else {
+    response.cookies.set(DEMO_BEKRAFTA_COOKIE, "", { ...cookie, httpOnly: false, maxAge: 0 });
+  }
   if (notera) {
     await noteraHandelse({
       typ: "öppnad",
